@@ -38,7 +38,7 @@
         "symfony/web-link": "^6.4",
         "symfony/yaml": "^6.4",
         "twig/extra-bundle": "^3.21",
-        "twig/twig": "^3.21"
+        "twig/twig": "^3.27"
     },
     "require-dev": {
         "doctrine/doctrine-fixtures-bundle": "^4.0",
