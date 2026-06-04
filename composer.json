@@ -37,7 +37,7 @@
         "symfony/validator": "^6.4",
         "symfony/web-link": "^6.4",
         "symfony/yaml": "^6.4",
-        "twig/extra-bundle": "^3.21",
+        "twig/extra-bundle": "^3.24",
         "twig/twig": "^3.21"
     },
     "require-dev": {
