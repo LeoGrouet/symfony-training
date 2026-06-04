@@ -6,11 +6,17 @@ use App\Entity\Dinosaur;
 use App\Entity\Species;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\SerializerInterface;
+use Opis\JsonSchema\{
+  Validator,
+  ValidationResult,
+  Errors\ErrorFormatter,
+};
 
 #[Route('/api')]
 final class DinosaursRestController extends AbstractController
@@ -35,8 +41,27 @@ final class DinosaursRestController extends AbstractController
     name: 'app_api_create_dinausor',
     methods: ["POST"]
   )]
-  public function createDinosaur(ManagerRegistry $doctrine, Request $request,  SerializerInterface $serializer): JsonResponse
-  {
+  public function createDinosaur(
+    ManagerRegistry $doctrine,
+    Request $request,
+    SerializerInterface $serializer,
+    #[Autowire('%kernel.project_dir%/jsonSchema')]
+    string $jsonSchemaDir
+  ): JsonResponse {
+    $payloadData = json_decode($request->getContent(), flags: JSON_THROW_ON_ERROR);
+    $validator = new Validator();
+    $validator->resolver()->registerPrefix('http://localhost/api', $jsonSchemaDir);
+
+    $result = $validator->validate($payloadData, 'http://localhost/api/dinosaur/create.json');
+
+    if ($result->isValid() === false) {
+      // return the validation errors
+      return new JsonResponse([
+        'message' => 'Dinosaur creation failed',
+        'errors' => (new ErrorFormatter())->format($result->error())
+      ], Response::HTTP_BAD_REQUEST);
+    }
+
     $name = $request->getPayload()->get('name');
     $gender = $request->getPayload()->get('gender');
     $age = $request->getPayload()->get('age');
