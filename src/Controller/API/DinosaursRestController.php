@@ -26,6 +26,31 @@ final class DinosaursRestController extends AbstractController
 {
   #[Route('/api/dinosaurs', name: 'app_api_list_dinosaurs', methods: Request::METHOD_GET)]
   #[OA\Tag('dinosaurs')]
+  #[OA\Parameter(
+    name: 'filters',
+    in: 'query',
+    required: false,
+    style: 'deepObject',
+    explode: true,
+    schema: new OA\Schema(
+      type: 'object',
+      properties: [
+        new OA\Property(property: 'name', type: 'string', example: 'Rex'),
+        new OA\Property(property: 'age', type: 'int', example: '10'),
+        new OA\Property(property: 'eyesColor', type: 'string', example: 'Blouge')
+      ]
+    )
+  )]
+  #[OA\Parameter(
+    name: 'sorts',
+    in: 'query',
+    required: false,
+    style: 'deepObject',
+    explode: true,
+    schema: new OA\Schema(
+      type: 'object'
+    )
+  )]
   #[OA\Response(
     response: Response::HTTP_CREATED,
     description: 'Return all dinosaurs',
@@ -35,10 +60,24 @@ final class DinosaursRestController extends AbstractController
     response: Response::HTTP_BAD_REQUEST,
     description: 'Bad request'
   )]
-  public function listdinosaurs(ManagerRegistry $doctrine, SerializerInterface $serializer): JsonResponse
-  {
+  public function listdinosaurs(
+    ManagerRegistry $doctrine,
+    SerializerInterface $serializer,
+    Request $request,
+    #[MapQueryParameter] ?int $page = 1,
+    #[MapQueryParameter] ?int $limit = 10,
+    #[MapQueryParameter] ?string $search = '',
+  ): JsonResponse {
+
+    $dinosaurs = [];
+    $offset = ($page - 1) * $limit;
+
+    $filters = $request->query->all('filters') ?? [];
+    $sorts = $request->query->all('sorts') ?? [];
+
     $dinosaurs = $doctrine
-      ->getRepository(Dinosaur::class)->findAll();
+      ->getRepository(Dinosaur::class)
+      ->findBy($filters, $sorts, $limit, $offset);
 
     $data = $serializer->serialize(
       $dinosaurs,
