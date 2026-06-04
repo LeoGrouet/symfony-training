@@ -1,0 +1,58 @@
+{
+    "type": "object",
+    "properties": {
+        "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength" : 255,
+            "$error": {
+              "minLength": "name must have at least one letter",
+              "maxLength": "name must have at most 255 letters",
+              "*": "Invalid name value"
+            }
+        },
+        "gender": {
+            "type": "string",
+            "pattern": "^(Male|Female)$",
+            "$error": {
+              "pattern": "gender must be Male or Female",
+              "*": "Invalid name value"
+            }
+        },
+        "age": {
+            "type": "integer",
+            "$error": {
+              "exclusiveMinimum": "age must be greater than 0",
+              "*": "Invalid name value"
+            }
+        },
+        "speciesId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "$error": {
+              "exclusiveMinimum": "speciesId must be greater than 0",
+              "*": "Invalid name value"
+            }
+        },
+       "eyesColor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength" : 255,
+            "$error": {
+              "minLength": "eyesColor must have at least one letter",
+              "maxLength": "eyesColor must have at most 255 letters",
+              "*": "Invalid name value"
+            }
+        }
+    },
+    "required": ["name", "gender","age","eyesColor","speciesId"],
+    "$error": {
+      "required": {
+        "name": "The name field is mandatory",
+        "gender": "The gender field is mandatory",
+        "age": "The age field is mandatory",
+        "eyesColor": "The eyesColor field is mandatory",
+        "speciesId": "The speciesId field is mandatory"
+      }
+    }
+}
