@@ -1,0 +1,14 @@
+App\Entity\Dinosaur:
+  attributes:
+    id:
+      groups: ['dinosaur', 'dinosaurs', 'species', 'createDinosaur']
+    name:
+      groups: ['dinosaur', 'dinosaurs', 'deleteDinosaur','createDinosaur']
+    gender:
+      groups: ['dinosaur', 'deleteDinosaur','createDinosaur']
+    age:
+      groups: ['dinosaur', 'deleteDinosaur','createDinosaur']
+    eyesColor:
+      groups: ['dinosaur', 'deleteDinosaur','createDinosaur']
+    species:
+      groups: ['dinosaur', 'deleteDinosaur','createDinosaur']
