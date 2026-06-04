@@ -10,39 +10,32 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Serializer\SerializerInterface;
 
 #[Route('/api')]
 final class DinosaursRestController extends AbstractController
 {
-  #[Route('/dinosaurs', name: 'app_list_dinosaurs')]
-  public function listdinosaurs(ManagerRegistry $doctrine): JsonResponse
+  #[Route('/dinosaurs', name: 'app_api_list_dinosaurs')]
+  public function listdinosaurs(ManagerRegistry $doctrine, SerializerInterface $serializer): JsonResponse
   {
     $dinosaurs = $doctrine
       ->getRepository(Dinosaur::class)->findAll();
 
-    $data = [];
+    $data = $serializer->serialize(
+      $dinosaurs,
+      'json',
+      ['groups' => 'dinosaurs'],
+    );
 
-    foreach ($dinosaurs as $dinosaur) {
-      $item = [
-        "name" => $dinosaur->getName(),
-        "gender" => $dinosaur->getGender(),
-        "age"  => $dinosaur->getAge(),
-        "eyeColor" => $dinosaur->getEyesColor(),
-        "species" => $dinosaur->getSpecies()->getId(),
-      ];
-
-      $data[] = $item;
-    }
-
-    return $this->json(["data" => $data]);
+    return new JsonResponse($data, json: true);
   }
 
   #[Route(
     '/dinosaurs/create',
-    name: 'app_create_dinausor',
+    name: 'app_api_create_dinausor',
     methods: ["POST"]
   )]
-  public function createDinosaur(ManagerRegistry $doctrine, Request $request): JsonResponse
+  public function createDinosaur(ManagerRegistry $doctrine, Request $request,  SerializerInterface $serializer): JsonResponse
   {
     $name = $request->getPayload()->get('name');
     $gender = $request->getPayload()->get('gender');
@@ -65,21 +58,22 @@ final class DinosaursRestController extends AbstractController
     $em->persist($dinosaur);
     $em->flush();
 
-    return new JsonResponse([
-      'message' => 'Dinosaur Created',
-      'data' => [
-        'dinosaurId' => $dinosaur->getId(),
-      ]
-    ]);
+    $data = $serializer->serialize(
+      $dinosaur,
+      'json',
+      ['groups' => 'createDinosaur'],
+    );
+
+    return new JsonResponse($data, status: Response::HTTP_CREATED, json: true);
   }
 
   #[Route(
     '/dinosaurs/{id}',
-    name: 'app_delete_dinausor',
+    name: 'app_api_delete_dinausor',
     methods: ["DELETE"],
     requirements: ['id' => '\d+']
   )]
-  public function removeDinosaur(string $id, ManagerRegistry $doctrine): Response
+  public function removeDinosaur(string $id, ManagerRegistry $doctrine, SerializerInterface $serializer): Response
   {
     $dinosaur = $doctrine
       ->getRepository(Dinosaur::class)->find($id);
@@ -88,28 +82,32 @@ final class DinosaursRestController extends AbstractController
     $em->remove($dinosaur);
     $em->flush();
 
-    return new JsonResponse('Entity deleted');
+    $data = $serializer->serialize(
+      $dinosaur,
+      'json',
+      ['groups' => 'deleteDinosaur'],
+    );
+
+    return new JsonResponse($data, json: true);
   }
 
   #[Route(
     '/dinosaurs/{id}',
-    name: 'app_show_dinosaurs',
+    name: 'app_api_show_dinosaurs',
     methods: ["GET"],
     requirements: ['id' => '\d+']
   )]
-  public function showDinosaur(string $id, ManagerRegistry $doctrine): JsonResponse
+  public function showDinosaur(string $id, ManagerRegistry $doctrine, SerializerInterface $serializer): JsonResponse
   {
     $dinosaur = $doctrine
       ->getRepository(Dinosaur::class)->find($id);
 
-    $data = [
-      "name" => $dinosaur->getName(),
-      "gender" => $dinosaur->getGender(),
-      "age"  => $dinosaur->getAge(),
-      "eyeColor" => $dinosaur->getEyesColor(),
-      "species" => $dinosaur->getSpecies()->getId(),
-    ];
+    $data = $serializer->serialize(
+      $dinosaur,
+      'json',
+      ['groups' => 'dinosaur'],
+    );
 
-    return $this->json(["data" => $data]);
+    return new JsonResponse($data, json: true);
   }
 }

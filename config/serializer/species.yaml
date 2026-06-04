@@ -1,0 +1,12 @@
+App\Entity\Species:
+  attributes:
+    id:
+      groups: ['species', 'listSpecies', 'dinosaur', 'deleteDinosaur','createDinosaur']
+    name:
+      groups:  ['species', 'listSpecies', 'dinosaur','createDinosaur']
+    habitats:
+      groups: ['species']
+    feeding:
+      groups: ['species']
+    dinosaurs:
+      groups: ['species']
